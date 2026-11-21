@@ -1,10 +1,12 @@
-
+#include <string.h>
 #include "tiny_gfx.h"
 #include "tiny_gfx_font.h"
 
 static uint8_t *tiny_gfx_frame_buff = NULL;
-static uint8_t tiny_gfx_disp_width = 128;
-static uint8_t tiny_gfx_disp_height = 64;
+static uint8_t tiny_gfx_disp_width = 128u;
+static uint8_t tiny_gfx_disp_height = 64u;
+static uint8_t tiny_gfx_disp_max_chars_in_width = 21u;
+static uint8_t tiny_gfx_disp_max_chars_in_height = 8u;
 
 // Calculate byte index in page-mapped SSD1306 buffer: (y / 8) * width + x
 // Optimized with bitwise shift: (y >> 3) * width + x
@@ -25,6 +27,8 @@ int32_t tiny_gfx_init(uint8_t *frame_buff_ptr, uint8_t width, uint8_t height) {
     tiny_gfx_frame_buff = frame_buff_ptr;
     tiny_gfx_disp_width = width;
     tiny_gfx_disp_height = height;
+    tiny_gfx_disp_max_chars_in_height = (height / TINY_GFX_DISP_FONT_HEIGHT);
+    tiny_gfx_disp_max_chars_in_width = (width / TINY_GFX_DISP_FONT_WIDTH);
     return 0;
 }
 
@@ -146,6 +150,53 @@ int32_t tiny_gfx_draw_string(uint8_t *frame_buff_ptr, uint8_t x, uint8_t y, cons
         str++;
     }
     return 0;
+}
+
+int32_t tiny_gfx_draw_string_no_null(uint8_t *frame_buff_ptr, uint8_t x, uint8_t y, const char *str, uint8_t str_len, uint8_t size) {
+    
+    if (str == NULL) {
+        return -1;
+    }
+    
+    if (frame_buff_ptr == NULL) {
+        return -1;
+    }
+
+    uint8_t cur_x = x;
+    uint8_t cur_y = y;
+
+    int32_t ret = 0;
+    while ((str_len > 0u) && (ret == 0)) {
+        if (*str == '\n') {
+            cur_x = x;
+            cur_y += (TINY_GFX_FONT_HEIGHT + 1) * size;
+        } else {
+            ret = tiny_gfx_draw_char(frame_buff_ptr, cur_x, cur_y, *str, size);
+            cur_x += (TINY_GFX_FONT_WIDTH + 1) * size;
+        }
+        str++;
+        str_len--;
+    }
+    return 0;
+}
+
+int32_t tiny_gfx_draw_string_align_center(uint8_t *frame_buff_ptr, uint8_t y, char *str) {
+    int32_t ret = 0;
+    uint8_t tmp_len, tmp_x;
+    uint8_t str_len = strlen(str);
+
+    while (str_len > 0u) {
+        tmp_len = (str_len >= tiny_gfx_disp_max_chars_in_width)? tiny_gfx_disp_max_chars_in_width: str_len;
+        tmp_x = ((tiny_gfx_disp_width >> 1u) - (((tmp_len >> 1U) * TINY_GFX_DISP_FONT_WIDTH) + (TINY_GFX_DISP_FONT_WIDTH_HALF * (tmp_len & 1u))));
+        
+        ret = tiny_gfx_draw_string_no_null(frame_buff_ptr, tmp_x, y, str, tmp_len, 1U);
+
+        str_len -= tmp_len;
+        str = str + tmp_len;
+        y += TINY_GFX_DISP_FONT_HEIGHT;
+    }
+
+    return ret;
 }
 
 int32_t tiny_gfx_draw_bitmap(uint8_t *frame_buff_ptr, int16_t x, int16_t y, const uint8_t *bitmap, uint8_t w, uint8_t h) {

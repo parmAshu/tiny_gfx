@@ -8,6 +8,10 @@
 #define TINY_GFX_FONT_FIRST_CHAR 32
 #define TINY_GFX_FONT_LAST_CHAR  126
 
+#define TINY_GFX_DISP_FONT_WIDTH (TINY_GFX_FONT_WIDTH + 1U)
+#define TINY_GFX_DISP_FONT_HEIGHT (TINY_GFX_FONT_HEIGHT + 1U)
+#define TINY_GFX_DISP_FONT_WIDTH_HALF (TINY_GFX_DISP_FONT_WIDTH / 2U)
+
 // Standard 5x7 ASCII Bitmap Font Array (ASCII 32 to 126)
 // Column-major format: Each byte represents a vertical column of 7 pixels (LSB = top pixel).
 static const uint8_t tiny_gfx_font_5x7[][5] = {

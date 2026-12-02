@@ -147,6 +147,10 @@ int32_t tiny_gfx_draw_string(uint8_t *frame_buff_ptr, uint8_t x, uint8_t y, cons
             ret = tiny_gfx_draw_char(frame_buff_ptr, cur_x, cur_y, *str, size);
             cur_x += (TINY_GFX_FONT_WIDTH + 1) * size;
         }
+        if (cur_x > (tiny_gfx_disp_width - ((TINY_GFX_DISP_FONT_WIDTH) * size))) {
+            cur_x = 0u;
+            cur_y += (TINY_GFX_DISP_FONT_HEIGHT) * size;
+        }
         str++;
     }
     return 0;
